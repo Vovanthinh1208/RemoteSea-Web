@@ -96,7 +96,7 @@ export const VerifyEmailBanner = ({
             />
           </div>
           <Button
-            className="shrink-0"
+            className="!mt-[36px] shrink-0"
             disabled={submitVerification.isPending}
             isLoading={submitVerification.isPending}
             size="sm"
