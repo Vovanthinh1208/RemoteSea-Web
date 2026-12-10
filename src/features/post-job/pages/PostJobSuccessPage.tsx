@@ -1,21 +1,62 @@
-import { Link } from "react-router-dom";
-import { CheckCircle2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { ROUTES } from "@/constants/routes";
 import { useTranslation } from "@/i18n/useTranslation";
+import { useQueryClient } from "@tanstack/react-query";
+import { employerKeys, jobKeys } from "@/core/query/query-keys";
+import { confirmSession } from "@/features/billing/billing.service";
 
-// Stripe redirects here after checkout. Verifying the session's payment status
-// would require the Stripe secret key, which must never run in the browser, and
-// the backend has no endpoint to check a session by id — the webhook is the real
-// source of truth for marking the job paid, so this is a generic confirmation.
 export const PostJobSuccessPage = () => {
   const { t } = useTranslation("postjob");
   useDocumentTitle(t("success.docTitle"));
+  const [searchParams] = useSearchParams();
+  const sessionId = searchParams.get("session_id");
+  const queryClient = useQueryClient();
+  const [isVerifying, setIsVerifying] = useState(Boolean(sessionId));
+
+  useEffect(() => {
+    if (!sessionId) return;
+    let active = true;
+
+    const runConfirm = async () => {
+      try {
+        await confirmSession(sessionId);
+        if (active) {
+          void queryClient.invalidateQueries({
+            queryKey: employerKeys.dashboard(),
+          });
+          void queryClient.invalidateQueries({
+            queryKey: employerKeys.jobs(),
+          });
+          void queryClient.invalidateQueries({
+            queryKey: jobKeys.lists(),
+          });
+        }
+      } catch (err) {
+        console.warn("Session confirmation info:", err);
+      } finally {
+        if (active) {
+          setIsVerifying(false);
+        }
+      }
+    };
+
+    void runConfirm();
+    return () => {
+      active = false;
+    };
+  }, [sessionId, queryClient]);
 
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-24 text-center">
-      <CheckCircle2 className="h-14 w-14 text-brand-600" />
+      {isVerifying ? (
+        <Loader2 className="h-14 w-14 animate-spin text-brand-600" />
+      ) : (
+        <CheckCircle2 className="h-14 w-14 text-brand-600" />
+      )}
       <h1 className="mt-6 text-[24px] font-semibold text-neutral-900">
         {t("success.title")}
       </h1>

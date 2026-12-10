@@ -19,6 +19,8 @@ primary_region = 'sin'
     VITE_ENABLE_SPRINT_BOARD = "true"
     VITE_VISIBLE_SPRINTS = "1"
     # VITE_SPRINT_FOCUS = "1"  # hides every non-Sprint-1 screen on the live site
+    # Floating AI chat widget for signed-in users (see Dockerfile ARG).
+    VITE_ENABLE_AI_CHAT = "true"
 
 [http_service]
   internal_port = 80

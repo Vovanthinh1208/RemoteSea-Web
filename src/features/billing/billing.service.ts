@@ -17,3 +17,9 @@ export const createCheckoutSession = async (
   const checkoutUrl = parsed.checkoutUrl || parsed.url || null;
   return { url: checkoutUrl, checkoutUrl };
 };
+
+export const confirmSession = async (
+  sessionId: string
+): Promise<{ success: boolean; jobId: string; status: string }> => {
+  return billingRepository.confirmSession(sessionId);
+};

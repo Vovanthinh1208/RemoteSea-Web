@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useMatch } from "react-router-dom";
 import {
   ArrowDown,
   MessageCircleQuestion,
@@ -56,6 +57,14 @@ export const AiChatWidget = () => {
   const isNearBottomRef = useRef(true);
   const [hasNewMessageBelow, setHasNewMessageBelow] = useState(false);
   const hasLoadedOnce = useRef(false);
+
+  // On the Application Workspace page, questions carry that application as
+  // context so remotesea-ai can call its read-only application tools. Access
+  // is still decided by remotesea-api's ApplicationAccessGuard on the tool
+  // call, not here: a user without access just gets a no-data answer.
+  const workspaceMatch = useMatch("/employer-dashboard/applications/:id");
+  const contextApplicationId =
+    user?.role === "EMPLOYER" ? workspaceMatch?.params.id : undefined;
 
   const firstName = user?.name?.split(" ")[0];
 
@@ -150,6 +159,7 @@ export const AiChatWidget = () => {
       async () => {
         const result = await sendMessage.mutateAsync({
           question,
+          applicationId: contextApplicationId,
           conversationId: activeConversationId ?? undefined,
         });
         setSelectedConversationId(result.conversationId);

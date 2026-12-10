@@ -16,4 +16,15 @@ export const billingRepository = {
     );
     return data;
   },
+
+  confirmSession: async (
+    sessionId: string
+  ): Promise<{ success: boolean; jobId: string; status: string }> => {
+    const { data } = await apiClient.post<{
+      success: boolean;
+      jobId: string;
+      status: string;
+    }>("/billing/confirm-session", { sessionId });
+    return data;
+  },
 };

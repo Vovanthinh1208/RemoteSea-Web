@@ -36,6 +36,11 @@ ARG VITE_ENABLE_SPRINT_BOARD
 ENV VITE_SPRINT_FOCUS=${VITE_SPRINT_FOCUS} \
     VITE_VISIBLE_SPRINTS=${VITE_VISIBLE_SPRINTS} \
     VITE_ENABLE_SPRINT_BOARD=${VITE_ENABLE_SPRINT_BOARD}
+# AI chat widget (RootLayout's AI_CHAT_ENABLED). Without this ARG a Docker
+# build could never show the widget, whatever fly.toml said — .env is
+# excluded from the context. Unset/empty = hidden, same as before.
+ARG VITE_ENABLE_AI_CHAT
+ENV VITE_ENABLE_AI_CHAT=${VITE_ENABLE_AI_CHAT}
 RUN npm run build
 
 # ---- runtime ----------------------------------------------------------------

@@ -43,7 +43,11 @@ export const AiChatMessageBubble = ({
                 <AiMarkdown text={answer ?? ""} />
                 {!!sources?.length && (
                   <p className="mt-2.5 border-t border-neutral-200 pt-2.5 text-[11.5px] text-neutral-500">
-                    {t("chat.sourcesLine", { sources: sources.join(" · ") })}
+                    {t("chat.sourcesLine", {
+                      // remotesea-ai lists one entry per retrieved chunk, so
+                      // two chunks of the same document repeat its name.
+                      sources: [...new Set(sources)].join(" · "),
+                    })}
                   </p>
                 )}
               </>
