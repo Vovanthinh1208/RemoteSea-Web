@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ShieldCheck } from "lucide-react";
@@ -41,6 +42,22 @@ export const VerifyEmailBanner = ({
     formState: { errors },
   } = form;
   useRevalidateOnLocaleChange(form);
+  const [resent, setResent] = useState(false);
+
+  // PB22 AC1: while a link is pending the banner still offers a resend —
+  // same endpoint (it issues a fresh token; the API rate-limits it).
+  const resend = async () => {
+    submitError.clear();
+    setResent(false);
+    try {
+      await submitVerification.mutateAsync(
+        verificationEmail ?? user?.email ?? ""
+      );
+      setResent(true);
+    } catch (err) {
+      submitError.fail(err);
+    }
+  };
 
   const onSubmit = async (values: SubmitVerificationFormValues) => {
     submitError.clear();
@@ -63,6 +80,28 @@ export const VerifyEmailBanner = ({
           <p className="text-[13px] text-neutral-600">
             {t("verifyEmail.sentTo", { email: verificationEmail })}
           </p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Button
+              disabled={submitVerification.isPending}
+              isLoading={submitVerification.isPending}
+              size="sm"
+              type="button"
+              variant="outline"
+              onClick={() => void resend()}
+            >
+              {t("verifyEmail.resend")}
+            </Button>
+            {resent && (
+              <span className="text-[13px] text-neutral-600" role="status">
+                {t("verifyEmail.resent")}
+              </span>
+            )}
+          </div>
+          {submitError.message && (
+            <p className="mt-2 text-[13px] text-red-600" role="alert">
+              {submitError.message}
+            </p>
+          )}
         </div>
       </div>
     );

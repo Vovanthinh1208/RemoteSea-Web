@@ -19,6 +19,7 @@ export type AccountFieldsDto = {
   region: string;
   currencyDisplay: string;
   image: string | null;
+  emailVerified?: boolean;
 };
 
 export type UpdateAccountPayload = Partial<{

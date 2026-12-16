@@ -10,6 +10,7 @@ import {
   loginBrowserAs,
   registerAndLogin,
   sendCheckoutCompletedWebhook,
+  checkoutSessionIdFromUrl,
 } from "./support/api";
 
 // The "checkout -> job-live" money path flagged as untested in the product
@@ -50,7 +51,7 @@ test("checkout -> job-live: a paid, unverified employer's job is queued for revi
   await sendCheckoutCompletedWebhook(request, {
     jobId: job.id,
     userId: employer.id,
-    stripeSessionId: `cs_test_e2e_${Date.now()}`,
+    stripeSessionId: checkoutSessionIdFromUrl(checkout.url),
   });
 
   // An admin reviews the real moderation queue through the real UI —

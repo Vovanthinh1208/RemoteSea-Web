@@ -15,6 +15,7 @@ import {
   loginBrowserAs,
   registerAndLogin,
   sendCheckoutCompletedWebhook,
+  checkoutSessionIdFromUrl,
   updateApplicationStatus,
 } from "./support/api";
 
@@ -43,7 +44,7 @@ test("apply -> hire: a talent's application moves through the real hiring pipeli
   await sendCheckoutCompletedWebhook(request, {
     jobId: job.id,
     userId: employer.id,
-    stripeSessionId: `cs_test_e2e_${Date.now()}`,
+    stripeSessionId: checkoutSessionIdFromUrl(checkout.url),
   });
   const admin = await login(request, ADMIN_EMAIL, ADMIN_PASSWORD);
   await approveJobViaApi(request, admin.accessToken, job.id);
@@ -58,6 +59,8 @@ test("apply -> hire: a talent's application moves through the real hiring pipeli
   await loginBrowserAs(talentPage, talent);
   await talentPage.goto(`/jobs/${job.id}`);
   await talentPage.getByRole("button", { name: "Apply now" }).click();
+  // PB53 AC2: the form asks for a contact phone number.
+  await talentPage.getByLabel("Contact phone").fill("+84 912 345 678");
   await talentPage.getByRole("button", { name: "Send application" }).click();
   await expect(talentPage.getByText("Application sent").first()).toBeVisible();
 
@@ -118,7 +121,12 @@ test("apply -> hire: a talent's application moves through the real hiring pipeli
     request,
     employer.accessToken,
     application.id,
-    "OFFERED"
+    "OFFERED",
+    {
+      salary: "4,500 USD / month",
+      benefits: "Remote stipend, MacBook",
+      startDate: "2027-02-01",
+    }
   );
 
   // Talent accepts the offer through the real UI — the actual "hire" this

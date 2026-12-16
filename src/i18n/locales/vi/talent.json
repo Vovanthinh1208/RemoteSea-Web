@@ -58,7 +58,9 @@
       "seeAll": "Tất cả việc đã lưu",
       "failed": "Không tải được việc đã lưu.",
       "empty": "Việc làm bạn lưu sẽ hiển thị ở đây."
-    }
+    },
+    "pausedNotice": "Tài khoản của bạn đang tạm dừng.",
+    "reactivate": "Kích hoạt lại tài khoản"
   },
   "profile": {
     "title": "Hồ sơ cá nhân",
@@ -118,7 +120,9 @@
     "prompt": "Xác nhận một địa chỉ email để nhận huy hiệu Đã xác minh trên hồ sơ — nhà tuyển dụng tin tưởng hồ sơ đã xác minh hơn.",
     "emailLabel": "Email",
     "emailPlaceholder": "ban@example.com",
-    "send": "Gửi email xác minh"
+    "send": "Gửi email xác minh",
+    "resend": "Gửi lại email xác minh",
+    "resent": "Đã gửi lại liên kết xác minh mới."
   },
   "stage": {
     "APPLIED": "Đã ứng tuyển",

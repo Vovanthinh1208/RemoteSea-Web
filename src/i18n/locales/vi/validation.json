@@ -46,5 +46,6 @@
   "urlHttp": "Đường dẫn phải bắt đầu bằng http:// hoặc https://.",
   "linkedinUrl": "Vui lòng dùng đường dẫn linkedin.com.",
   "facebookUrl": "Vui lòng dùng đường dẫn facebook.com.",
-  "benefitsMax": "Tối đa {{max}} phúc lợi."
+  "benefitsMax": "Tối đa {{max}} phúc lợi.",
+  "max120": "Vui lòng giữ dưới 120 ký tự"
 }

@@ -193,7 +193,11 @@
     "docTitle": "Payment received",
     "title": "Thanks for your submission",
     "desc": "Your job is under review. We'll email you within 24 hours once it's live.",
-    "goDashboard": "Go to dashboard"
+    "goDashboard": "Go to dashboard",
+    "liveTitle": "Your job is live",
+    "liveDesc": "Payment received. Your company is verified, so the job was published right away and talent can apply now.",
+    "unconfirmedTitle": "We're confirming your payment",
+    "unconfirmedDesc": "We couldn't confirm the payment yet. If you completed checkout, your job updates automatically within a few minutes — check its status on your dashboard."
   },
   "draft": {
     "restoredTitle": "Draft restored",

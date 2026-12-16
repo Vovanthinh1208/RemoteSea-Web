@@ -134,13 +134,13 @@ export const LoginPage = () => {
             className="mb-4 rounded-8 border border-red-200 bg-red-50 p-2.5 text-sm text-red-600"
             role="alert"
           >
-            Your session has expired; sign in again
+            {t("login.sessionExpired")}
           </p>
         )}
 
         {hasCallback && !isExpired && (
           <p className="mb-4 text-sm text-neutral-500">
-            Please sign in to continue
+            {t("login.signInToContinue")}
           </p>
         )}
 

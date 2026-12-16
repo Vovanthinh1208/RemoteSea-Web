@@ -46,5 +46,6 @@
   "urlHttp": "Links must start with http:// or https://.",
   "linkedinUrl": "Use a linkedin.com link.",
   "facebookUrl": "Use a facebook.com link.",
-  "benefitsMax": "List at most {{max}} benefits."
+  "benefitsMax": "List at most {{max}} benefits.",
+  "max120": "Keep it under 120 characters"
 }

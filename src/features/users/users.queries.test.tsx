@@ -1,17 +1,13 @@
 import { act, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useDeleteMyAccount } from "./users.queries";
 
 const mocks = vi.hoisted(() => ({
   deleteAccount: vi.fn(),
   logout: vi.fn(),
-  navigate: vi.fn(),
-}));
-
-vi.mock("react-router-dom", () => ({
-  useNavigate: () => mocks.navigate,
+  replace: vi.fn(),
 }));
 
 vi.mock("@/features/users/users.service", () => ({
@@ -32,9 +28,24 @@ const makeWrapper = () => {
 };
 
 describe("useDeleteMyAccount (PB20)", () => {
+  const originalLocation = window.location;
+
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.deleteAccount.mockResolvedValue({ success: true });
+    // The hook leaves with a full page load (window.location.replace) so no
+    // cached data of the deleted account survives in memory.
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...originalLocation, replace: mocks.replace },
+    });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: originalLocation,
+    });
   });
 
   it("logs out only after the backend confirms account deletion", async () => {
@@ -51,8 +62,8 @@ describe("useDeleteMyAccount (PB20)", () => {
       expect.any(Object)
     );
     expect(mocks.logout).toHaveBeenCalledTimes(1);
-    // PB20: home page, replacing /settings in history.
-    expect(mocks.navigate).toHaveBeenCalledWith("/", { replace: true });
+    // PB20 AC4.2: home page, replacing /settings in history.
+    expect(mocks.replace).toHaveBeenCalledWith("/");
   });
 
   it("keeps the session when the backend rejects deletion", async () => {
@@ -68,6 +79,6 @@ describe("useDeleteMyAccount (PB20)", () => {
     });
 
     expect(mocks.logout).not.toHaveBeenCalled();
-    expect(mocks.navigate).not.toHaveBeenCalled();
+    expect(mocks.replace).not.toHaveBeenCalled();
   });
 });

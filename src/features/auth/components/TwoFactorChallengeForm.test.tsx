@@ -33,8 +33,17 @@ describe("TwoFactorChallengeForm retry after a wrong code", () => {
     "000000".split("").forEach((digit, i) => {
       fireEvent.change(boxes()[i], { target: { value: digit } });
     });
+    // PB03 AC3: the code is sent only when the user presses [Verify].
+    expect(completeTwoFactorChallenge).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /^verify$/i }));
 
-    await waitFor(() => expect(completeTwoFactorChallenge).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(completeTwoFactorChallenge).toHaveBeenCalledWith(
+        "t",
+        "000000",
+        true
+      )
+    );
     await waitFor(() =>
       expect(
         boxes()

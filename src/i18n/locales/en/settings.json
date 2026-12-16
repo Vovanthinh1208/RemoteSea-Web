@@ -24,7 +24,19 @@
     "regionLabel": "Region",
     "currencyLabel": "Currency Display",
     "phoneUpdateError": "Couldn't update phone number",
-    "settingUpdateError": "Couldn't update that setting"
+    "settingUpdateError": "Couldn't update that setting",
+    "nameLabel": "Full name",
+    "updateInfo": "Save changes",
+    "nameUpdated": "Name updated",
+    "nameUpdateError": "Couldn't update your name",
+    "nameLength": "Your name must be 2–100 characters.",
+    "nameChars": "Your name can't contain < or >.",
+    "photoLabel": "Profile photo",
+    "photoChange": "Change photo",
+    "photoUploading": "Uploading…",
+    "photoHelp": "JPG, PNG or WebP, up to 5 MB.",
+    "photoUpdated": "Profile photo updated",
+    "photoUpdateError": "Couldn't update your photo"
   },
   "security": {
     "eyebrow": "02 · Authentication",
@@ -59,7 +71,8 @@
     "newLabel": "New password",
     "newPlaceholder": "New password (min 8 characters)",
     "updating": "Updating…",
-    "update": "Update password"
+    "update": "Update password",
+    "forgotPassword": "Forgot password?"
   },
   "page": {
     "docTitle": "Settings",
@@ -97,7 +110,9 @@
     "thisDevice": "This device",
     "unknownLocation": "Unknown location",
     "revoke": "Revoke",
-    "signOutOthers": "Sign out of all other sessions"
+    "signOutOthers": "Sign out of all other sessions",
+    "revokeConfirmTitle": "Revoke this session?",
+    "revokeConfirmMessage": "Are you sure you want to sign out this session?"
   },
   "conn2": {
     "eyebrow": "03 · Sign-in methods",
@@ -164,7 +179,7 @@
     "downloadDesc": "Download a copy of your account, profiles, applications, authored messages and notification settings as a PDF document or JSON export.",
     "downloadJson": "JSON export",
     "downloadPdf": "PDF document",
-    "exportAction": "Request",
+    "exportAction": "Request data export",
     "formatLabel": "Format:",
     "formatPdf": "PDF document",
     "formatJson": "JSON export",
@@ -204,7 +219,8 @@
     "passwordLabel": "Current password",
     "passwordHint": "Enter your password to confirm. Leave blank if you sign in only with Google, GitHub or LinkedIn.",
     "confirmLabel": "Type DELETE to confirm",
-    "confirmHint": "This permanently erases your account and data."
+    "confirmHint": "This permanently erases your account and data.",
+    "title": "Delete account?"
   },
   "tfa": {
     "startFailed": "Couldn't start two-factor setup",

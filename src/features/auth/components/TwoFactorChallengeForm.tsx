@@ -178,7 +178,7 @@ export const TwoFactorChallengeForm = ({
         ) : (
           <div>
             <label className="mb-1 block text-sm font-medium text-neutral-700">
-              Backup code
+              {t("twoFactor.backupCodeLabel")}
             </label>
             <input
               autoComplete="off"

@@ -387,30 +387,35 @@ test("PB16-E2E-02 [AC5] signing in again from the normal login page offers [Reac
 });
 
 // ─── PB17 ────────────────────────────────────────────────────────────────
-test("PB17-E2E-01 [AC1-3, C1] Request export downloads JSON with the user's data and no secrets", async ({
+test("PB17-E2E-01 [AC1-3, C1] Privacy → [Request] downloads a PDF of the user's data and no secrets", async ({
   page,
   request,
 }) => {
   const user = await register(request, "TALENT", "pb17");
   await openSettings(page, user);
+  const exportResponse = page.waitForResponse((r) =>
+    r.url().includes("/users/me/data-export")
+  );
   const downloadPromise = page.waitForEvent("download");
   await page
     .locator("#data")
-    .getByRole("button", { name: "JSON", exact: true })
+    .getByRole("button", { name: "Request data export", exact: true })
     .click();
-  await page
-    .locator("#data")
-    .getByRole("button", { name: "Export data", exact: true })
-    .click();
+  const res = await exportResponse;
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toMatch(/^application\/pdf/);
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/\.json$/);
-  const text = readFileSync(await download.path(), "utf8");
-  const json = JSON.parse(text);
-  expect(json.account.email).toBe(user.email);
-  expect(text).not.toMatch(
+  expect(download.suggestedFilename()).toMatch(/\.pdf$/);
+  const bytes = readFileSync(await download.path());
+  expect(bytes.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+  expect(bytes.toString("latin1")).not.toMatch(
     /passwordHash|twoFactorSecret|twoFactorBackupCodes|\$2[aby]\$/
   );
-  await expect(page.getByText("Export downloaded").first()).toBeVisible();
+  // PDF-only contract (AC3): the JSON format is refused by the API.
+  const json = await request.get(apiUrl("/users/me/export?format=json"), {
+    headers: authed(user.token),
+  });
+  expect(json.status()).toBe(400);
 });
 
 // ─── PB18 ────────────────────────────────────────────────────────────────
@@ -482,13 +487,17 @@ test("PB19-E2E-01 [AC2] each session row shows device/OS, IP address, last activ
 }) => {
   const user = await register(request, "TALENT", "pb19list");
   sql(`insert into sessions (id, "userId", "userAgent", ip, "createdAt", "lastSeenAt") values
-    (${q(randomUUID())}, ${q(user.id)}, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36', '8.8.8.8', now() - interval '2 hours', now() - interval '2 hours')`);
+    (${q(randomUUID())}, ${q(user.id)}, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36', '8.8.8.8', timezone('utc', now()) - interval '2 hours', timezone('utc', now()) - interval '2 hours')`);
   await openSettings(page, user);
   const section = page.locator("#security");
   await expect(section.getByText("This device")).toBeVisible();
-  await expect(section.getByText(/Chrome on Windows/)).toBeVisible();
+  // The seeded row only: the current browser row reads "Chrome on Windows
+  // This device", so an exact match picks the other session.
+  await expect(
+    section.getByText("Chrome on Windows", { exact: true })
+  ).toBeVisible();
   await expect(section.getByText(/8\.8\.8\.8/)).toBeVisible();
-  await expect(section.getByText(/2 hours ago/)).toBeVisible();
+  await expect(section.getByText(/2h ago|2 hours ago/)).toBeVisible();
 });
 
 test("PB19-E2E-02 [AC3-5, C1] revoke one session, then all others; the current session survives", async ({
@@ -508,9 +517,17 @@ test("PB19-E2E-02 [AC3-5, C1] revoke one session, then all others; the current s
   }
   await openSettings(page, user);
   const section = page.locator("#security");
-  await expect(section.getByRole("button", { name: "Revoke" })).toHaveCount(3);
-  await section.getByRole("button", { name: "Revoke" }).first().click();
-  await expect(section.getByRole("button", { name: "Revoke" })).toHaveCount(2);
+  const rowRevoke = section
+    .locator("div.divide-y")
+    .getByRole("button", { name: "Revoke" });
+  // Two other sessions; the current one is marked "This device" and has no
+  // per-row Revoke (AC2 / AC3).
+  await expect(rowRevoke).toHaveCount(2);
+  await rowRevoke.first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Revoke this session?")).toBeVisible();
+  await dialog.getByRole("button", { name: "Revoke" }).click();
+  await expect(rowRevoke).toHaveCount(1);
   await section
     .getByRole("button", { name: "Sign out of all other sessions" })
     .click();

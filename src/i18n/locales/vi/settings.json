@@ -24,7 +24,19 @@
     "regionLabel": "Khu vực",
     "currencyLabel": "Hiển thị tiền tệ",
     "phoneUpdateError": "Không thể cập nhật số điện thoại",
-    "settingUpdateError": "Không thể lưu cài đặt đó"
+    "settingUpdateError": "Không thể lưu cài đặt đó",
+    "nameLabel": "Họ và tên",
+    "updateInfo": "Lưu thay đổi",
+    "nameUpdated": "Đã cập nhật tên hiển thị",
+    "nameUpdateError": "Không thể cập nhật tên",
+    "nameLength": "Họ và tên phải từ 2 đến 100 ký tự.",
+    "nameChars": "Họ và tên không được chứa < hoặc >.",
+    "photoLabel": "Ảnh đại diện",
+    "photoChange": "Đổi ảnh",
+    "photoUploading": "Đang tải lên…",
+    "photoHelp": "JPG, PNG hoặc WebP, tối đa 5 MB.",
+    "photoUpdated": "Đã cập nhật ảnh đại diện",
+    "photoUpdateError": "Không thể cập nhật ảnh đại diện"
   },
   "security": {
     "eyebrow": "02 · Xác thực",
@@ -59,7 +71,8 @@
     "newLabel": "Mật khẩu mới",
     "newPlaceholder": "Mật khẩu mới (tối thiểu 8 ký tự)",
     "updating": "Đang cập nhật…",
-    "update": "Cập nhật mật khẩu"
+    "update": "Cập nhật mật khẩu",
+    "forgotPassword": "Quên mật khẩu?"
   },
   "page": {
     "docTitle": "Cài đặt",
@@ -97,7 +110,9 @@
     "thisDevice": "Thiết bị này",
     "unknownLocation": "Không rõ vị trí",
     "revoke": "Thu hồi",
-    "signOutOthers": "Đăng xuất khỏi mọi phiên khác"
+    "signOutOthers": "Đăng xuất khỏi mọi phiên khác",
+    "revokeConfirmTitle": "Thu hồi phiên này?",
+    "revokeConfirmMessage": "Bạn có chắc muốn đăng xuất phiên này?"
   },
   "conn2": {
     "eyebrow": "03 · Phương thức đăng nhập",
@@ -204,7 +219,8 @@
     "passwordLabel": "Mật khẩu hiện tại",
     "passwordHint": "Để trống nếu bạn chỉ đăng nhập bằng Google, GitHub hoặc LinkedIn.",
     "confirmLabel": "Nhập DELETE để xác nhận",
-    "confirmHint": "Thao tác này xóa vĩnh viễn tài khoản và dữ liệu của bạn."
+    "confirmHint": "Thao tác này xóa vĩnh viễn tài khoản và dữ liệu của bạn.",
+    "title": "Xóa tài khoản?"
   },
   "tfa": {
     "startFailed": "Không thể bắt đầu thiết lập xác thực hai lớp",

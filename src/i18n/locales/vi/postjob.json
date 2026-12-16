@@ -193,7 +193,11 @@
     "docTitle": "Đã nhận thanh toán",
     "title": "Cảm ơn bạn đã gửi tin",
     "desc": "Tin tuyển dụng của bạn đang được duyệt. Chúng tôi sẽ gửi email trong vòng 24 giờ khi tin được đăng.",
-    "goDashboard": "Đến bảng điều khiển"
+    "goDashboard": "Đến bảng điều khiển",
+    "liveTitle": "Tin tuyển dụng đã được đăng",
+    "liveDesc": "Đã nhận thanh toán. Công ty của bạn đã được xác minh nên tin được đăng ngay và ứng viên có thể ứng tuyển.",
+    "unconfirmedTitle": "Đang xác nhận thanh toán",
+    "unconfirmedDesc": "Chưa xác nhận được thanh toán. Nếu bạn đã hoàn tất thanh toán, tin sẽ tự cập nhật trong vài phút — hãy xem trạng thái trên bảng điều khiển."
   },
   "draft": {
     "restoredTitle": "Đã khôi phục bản nháp",

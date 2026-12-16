@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -17,6 +18,8 @@ import { useSyncedState } from "@/hooks/useSyncedState";
 import { useToastMutation } from "@/hooks/useToastMutation";
 import { useToast } from "@/components/ui/toast";
 import { useTranslation } from "@/i18n/useTranslation";
+import { uploadViaPresign, validateFile } from "@/services/uploads.api";
+import { reportError } from "@/services/monitoring";
 
 const LANGUAGES = ["English", "Tiếng Việt"] as const;
 const REGIONS = ["Vietnam", "Singapore", "Australia"] as const;
@@ -26,6 +29,16 @@ const REGION_LABEL_KEYS = {
   Australia: "settings.acct.regionAustralia",
 } as const;
 const CURRENCIES = ["USD ($)", "VND (₫)", "SGD (S$)"] as const;
+const AVATAR_ACCEPT = "image/jpeg,image/png,image/webp";
+
+// Same rule as the API's updateUserSchema (PB13): 2–100 characters, no < or >.
+const nameErrorKey = (value: string): string | null => {
+  const trimmed = value.trim();
+  if (trimmed.length < 2 || trimmed.length > 100)
+    return "settings.account.nameLength";
+  if (/[<>]/.test(trimmed)) return "settings.account.nameChars";
+  return null;
+};
 
 export const AccountSection = () => {
   const { user } = useAuth();
@@ -38,9 +51,19 @@ export const AccountSection = () => {
 
   const [name, setName] = useSyncedState(user?.name ?? "");
   const [phone, setPhone] = useSyncedState(account?.phone ?? "");
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const avatarInput = useRef<HTMLInputElement>(null);
 
   const saveName = () => {
-    if (!name.trim() || name === (user?.name ?? "")) return;
+    if (name === (user?.name ?? "")) {
+      setNameError(null);
+      return;
+    }
+    const invalid = nameErrorKey(name);
+    setNameError(invalid ? t(invalid) : null);
+    if (invalid) return;
     void runWithToast(() => updateNameMutation.mutateAsync(name.trim()), {
       success:
         t("settings.account.nameUpdated") || "Tên hiển thị đã được cập nhật",
@@ -63,6 +86,36 @@ export const AccountSection = () => {
         error: t("settings.account.phoneUpdateError"),
       }
     );
+  };
+
+  // PB14 AC3: avatar for any role, validated (JPG/PNG/WEBP, ≤ 5 MB) before
+  // anything is sent; the presign endpoint enforces the same allowlist.
+  const onAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const invalid = validateFile(file, "avatar");
+    if (invalid) {
+      setAvatarError(t(invalid.key, invalid.params));
+      return;
+    }
+    setAvatarError(null);
+    setUploading(true);
+    try {
+      const url = await uploadViaPresign(file, "avatar");
+      await runWithToast(
+        () => updateAccountMutation.mutateAsync({ image: url }),
+        {
+          success: t("settings.account.photoUpdated"),
+          error: t("settings.account.photoUpdateError"),
+        }
+      );
+    } catch (err) {
+      reportError(err);
+      setAvatarError(t("settings.account.photoUpdateError"));
+    } finally {
+      setUploading(false);
+    }
   };
 
   const saveField = (
@@ -101,17 +154,69 @@ export const AccountSection = () => {
         }
       />
       <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex items-center gap-4 sm:col-span-2">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-[18px] font-bold text-white">
+            {account?.image ? (
+              <img
+                alt=""
+                className="h-full w-full object-cover"
+                src={account.image}
+              />
+            ) : (
+              (user?.name ?? "?").trim().charAt(0).toUpperCase() || "?"
+            )}
+          </div>
+          <div className="space-y-1">
+            <input
+              ref={avatarInput}
+              accept={AVATAR_ACCEPT}
+              aria-label={t("settings.account.photoLabel")}
+              className="sr-only"
+              type="file"
+              onChange={(e) => void onAvatarChange(e)}
+            />
+            <button
+              className="rounded-8 border border-neutral-200 px-3 py-1.5 text-[13px] font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-60"
+              disabled={uploading}
+              type="button"
+              onClick={() => avatarInput.current?.click()}
+            >
+              {uploading
+                ? t("settings.account.photoUploading")
+                : t("settings.account.photoChange")}
+            </button>
+            <p className="text-[12px] text-neutral-500">
+              {t("settings.account.photoHelp")}
+            </p>
+            {avatarError && (
+              <p className="text-[12.5px] text-red-600" role="alert">
+                {avatarError}
+              </p>
+            )}
+          </div>
+        </div>
         <div className="space-y-1.5 sm:col-span-2">
           <label className="block text-[12.5px] font-medium text-neutral-700">
             {t("settings.account.nameLabel") || "Họ và tên"}
           </label>
           <input
+            aria-describedby={nameError ? "account-name-error" : undefined}
+            aria-invalid={nameError ? true : undefined}
             aria-label={t("settings.account.nameLabel") || "Họ và tên"}
             className={TEXT_INPUT_CLASS}
             value={name}
             onChange={(e) => setName(e.target.value)}
             onBlur={saveName}
           />
+          {nameError && (
+            <p
+              className="text-[12.5px] text-red-600"
+              id="account-name-error"
+              role="alert"
+            >
+              {nameError}
+            </p>
+          )}
         </div>
         <div className="space-y-1.5 sm:col-span-2">
           <label className="block text-[12.5px] font-medium text-neutral-700">
@@ -127,9 +232,11 @@ export const AccountSection = () => {
               readOnly
               value={user?.email ?? ""}
             />
-            <span className="inline-flex flex-shrink-0 items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2 py-1 text-[11px] font-medium text-brand-700">
-              <ShieldCheck size={10} /> {t("settings.account.verified")}
-            </span>
+            {account?.emailVerified && (
+              <span className="inline-flex flex-shrink-0 items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2 py-1 text-[11px] font-medium text-brand-700">
+                <ShieldCheck size={10} /> {t("settings.account.verified")}
+              </span>
+            )}
           </div>
         </div>
         <div className="space-y-1.5">

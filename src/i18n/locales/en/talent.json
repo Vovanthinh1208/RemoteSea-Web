@@ -58,7 +58,9 @@
       "seeAll": "All saved jobs",
       "failed": "Couldn't load saved jobs.",
       "empty": "Jobs you save will show up here."
-    }
+    },
+    "pausedNotice": "Your account is paused.",
+    "reactivate": "Reactivate account"
   },
   "profile": {
     "title": "Your Profile",
@@ -118,7 +120,9 @@
     "prompt": "Confirm an email address to earn a Verified badge on your profile — employers trust verified profiles more.",
     "emailLabel": "Email",
     "emailPlaceholder": "jane@example.com",
-    "send": "Send verification email"
+    "send": "Send verification email",
+    "resend": "Resend verification email",
+    "resent": "A new link is on its way."
   },
   "stage": {
     "APPLIED": "Applied",

@@ -99,8 +99,11 @@ export const SecuritySection = () => {
                     </span>
                   )}
                 </p>
+                {/* PB19 AC2: the IP address is always listed, next to the
+                    approximate location when one is known. */}
                 <p className="text-[12px] text-neutral-400">
-                  {s.location ?? s.ip ?? t("sec2.unknownLocation")}
+                  {[s.location, s.ip].filter(Boolean).join(" · ") ||
+                    t("sec2.unknownLocation")}
                 </p>
               </div>
               <span className="flex-shrink-0 text-[12px] text-neutral-400">
@@ -141,8 +144,8 @@ export const SecuritySection = () => {
 
       <ConfirmDialog
         open={Boolean(sessionToRevoke)}
-        title="Revoke this session?"
-        description="Are you sure you want to sign out this session?"
+        title={t("sec2.revokeConfirmTitle")}
+        description={t("sec2.revokeConfirmMessage")}
         confirmLabel={t("sec2.revoke") || "Revoke"}
         cancelLabel={t("common.actions.cancel") || "Cancel"}
         onConfirm={() => {

@@ -89,7 +89,15 @@ export const createEmployerProfile = async (
 ): Promise<{ id: string; slug: string }> => {
   const res = await request.post(apiUrl("/employer/profile"), {
     headers: authed(token),
-    data: { companyName, hqCountry: "Vietnam" },
+    // websiteUrl / description / size are required by
+    // createEmployerProfileSchema (PB27 onboarding).
+    data: {
+      companyName,
+      websiteUrl: `https://${companyName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.example`,
+      description: "E2E company profile.",
+      size: "11-50",
+      hqCountry: "Vietnam",
+    },
   });
   expect(res.ok(), await res.text()).toBeTruthy();
   return res.json();
@@ -210,11 +218,16 @@ export const updateApplicationStatus = async (
   request: APIRequestContext,
   employerToken: string,
   applicationId: string,
-  status: string
+  status: string,
+  // PB56 AC1-2: moving to OFFERED must carry salary, benefits and start date.
+  offer?: { salary: string; benefits: string; startDate: string }
 ): Promise<void> => {
   const res = await request.patch(
     apiUrl(`/employer/applications/${applicationId}`),
-    { headers: authed(employerToken), data: { status } }
+    {
+      headers: authed(employerToken),
+      data: { status, ...(offer && { offer }) },
+    }
   );
   expect(res.ok(), await res.text()).toBeTruthy();
 };
@@ -253,6 +266,16 @@ export const requireWebhookSecret = (): string => {
   return secret;
 };
 
+// The webhook only accepts the session the job's checkout created (anti-
+// forgery: BillingRepository.markJobPaidAndSubmitted matches stripeSessionId),
+// so the synthetic event must carry that id — it is part of the hosted
+// Checkout URL (https://checkout.stripe.com/c/pay/cs_test_…#…).
+export const checkoutSessionIdFromUrl = (url: string): string => {
+  const id = /\/(cs_(?:test|live)_[A-Za-z0-9]+)/.exec(url)?.[1];
+  expect(id, `no Checkout Session id in ${url}`).toBeTruthy();
+  return id as string;
+};
+
 // Simulates Stripe's callback for a completed checkout — see
 // playwright.config.ts's top comment for why this test doesn't drive the
 // actual Stripe-hosted checkout page.
@@ -262,10 +285,19 @@ export const sendCheckoutCompletedWebhook = async (
 ): Promise<void> => {
   const payload = JSON.stringify({
     id: `evt_${randomUUID().replace(/-/g, "")}`,
+    object: "event",
     type: "checkout.session.completed",
     data: {
+      // Same fields a real paid Checkout Session carries — the webhook
+      // ignores sessions that are not mode=payment and payment_status=paid.
       object: {
         id: params.stripeSessionId,
+        object: "checkout.session",
+        mode: "payment",
+        payment_status: "paid",
+        status: "complete",
+        amount_total: 15000,
+        currency: "usd",
         metadata: { jobId: params.jobId, userId: params.userId },
       },
     },

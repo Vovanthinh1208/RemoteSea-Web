@@ -75,7 +75,7 @@ export const DeleteAccountButton = () => {
       }}
     >
       <h4 className="text-[14px] font-semibold text-red-600">
-        Delete account?
+        {t("del.title")}
       </h4>
       <p className="text-[12px] text-neutral-600">
         {t("del.message")} {t("del.confirmHint")}

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { I18nProvider } from "@/i18n/I18nContext";
 import { ToastProvider } from "@/components/ui/toast";
 import { ChangePasswordForm } from "./ChangePasswordForm";
@@ -16,11 +17,13 @@ vi.mock("@/features/users/users.queries", () => ({
 
 const renderForm = () =>
   render(
-    <I18nProvider initialLocale="en">
-      <ToastProvider>
-        <ChangePasswordForm />
-      </ToastProvider>
-    </I18nProvider>
+    <MemoryRouter>
+      <I18nProvider initialLocale="en">
+        <ToastProvider>
+          <ChangePasswordForm />
+        </ToastProvider>
+      </I18nProvider>
+    </MemoryRouter>
   );
 
 beforeEach(() => {
