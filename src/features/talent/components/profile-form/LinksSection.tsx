@@ -34,12 +34,14 @@ interface LinksSectionProps {
   register: UseFormRegister<ProfileFormValues>;
   resumeUrl: string;
   onResumeUploaded: (url: string) => void;
+  onResumeUploadingChange: (uploading: boolean) => void;
 }
 
 export const LinksSection = ({
   register,
   resumeUrl,
   onResumeUploaded,
+  onResumeUploadingChange,
 }: LinksSectionProps) => {
   const { t } = useTranslation("talent");
   return (
@@ -77,6 +79,7 @@ export const LinksSection = ({
               type="resume"
               value={resumeUrl}
               onUploaded={onResumeUploaded}
+              onUploadingChange={onResumeUploadingChange}
             />
           </div>
         </div>

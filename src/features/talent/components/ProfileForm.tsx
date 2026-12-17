@@ -1,5 +1,5 @@
-import { useEffect, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, ArrowUpRight, Eye } from "lucide-react";
@@ -87,6 +87,8 @@ const profileToFormValues = (
 
 export const ProfileForm = ({ profile, banner }: ProfileFormProps) => {
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const [resumeUploading, setResumeUploading] = useState(false);
   const { t } = useTranslation("talent");
   // Memoized so its identity only changes when `profile` itself changes (a
   // fresh save, a refetch) — not on every render — which is what lets
@@ -160,7 +162,7 @@ export const ProfileForm = ({ profile, banner }: ProfileFormProps) => {
     "resumeUrl",
   ]);
 
-  const onSubmit = async (values: ProfileFormValues) => {
+  const saveProfile = async (values: ProfileFormValues): Promise<boolean> => {
     if (skills.length > 0 && !allSkills) {
       toast({
         variant: "error",
@@ -169,7 +171,7 @@ export const ProfileForm = ({ profile, banner }: ProfileFormProps) => {
           : t("form.skillsLoading"),
         description: t("form.skillsRetry"),
       });
-      return;
+      return false;
     }
     const skillIndex = Object.fromEntries(
       (allSkills ?? []).map((s) => [s.name.toLowerCase(), s.id])
@@ -208,6 +210,7 @@ export const ProfileForm = ({ profile, banner }: ProfileFormProps) => {
         skills: skillPayload,
       });
       toast({ variant: "success", title: t("form.saved") });
+      return true;
     } catch (err) {
       reportError(err);
       if (err instanceof ApiError) applyServerErrors(err, setError);
@@ -218,7 +221,18 @@ export const ProfileForm = ({ profile, banner }: ProfileFormProps) => {
           ? t("form.saveFailedNamePartial")
           : getErrorMessage(err),
       });
+      return false;
     }
+  };
+
+  const onSubmit = async (values: ProfileFormValues) => {
+    await saveProfile(values);
+  };
+
+  // "Done" used to be a plain link, which silently dropped unsaved changes —
+  // including a CV whose button already said "uploaded". Stay here on failure.
+  const onDone = async (values: ProfileFormValues) => {
+    if (await saveProfile(values)) navigate(ROUTES.talent);
   };
 
   const saving =
@@ -340,6 +354,7 @@ export const ProfileForm = ({ profile, banner }: ProfileFormProps) => {
 
             <LinksSection
               onResumeUploaded={(url) => setValue("resumeUrl", url)}
+              onResumeUploadingChange={setResumeUploading}
               register={register}
               resumeUrl={resumeUrl ?? ""}
             />
@@ -359,17 +374,19 @@ export const ProfileForm = ({ profile, banner }: ProfileFormProps) => {
                 <>
                   <button
                     className="rounded-10 border border-neutral-200 bg-white px-4 py-2 text-[13px] font-medium text-neutral-700 hover:border-neutral-300 focus-visible:shadow-focus focus-visible:outline-none disabled:opacity-60"
-                    disabled={saving}
+                    disabled={saving || resumeUploading}
                     type="submit"
                   >
                     {saving ? t("expForm.saving") : t("common.actions.save")}
                   </button>
-                  <Link
-                    className="inline-flex items-center gap-1.5 rounded-10 bg-brand-600 px-4 py-2 text-[13px] font-medium text-white hover:bg-brand-700 focus-visible:shadow-focus focus-visible:outline-none"
-                    to={ROUTES.talent}
+                  <button
+                    className="inline-flex items-center gap-1.5 rounded-10 bg-brand-600 px-4 py-2 text-[13px] font-medium text-white hover:bg-brand-700 focus-visible:shadow-focus focus-visible:outline-none disabled:opacity-60"
+                    disabled={saving || resumeUploading}
+                    type="button"
+                    onClick={handleSubmit(onDone)}
                   >
                     {t("form.done")} <ArrowRight size={13} />
-                  </Link>
+                  </button>
                 </>
               }
               isSaving={saving}

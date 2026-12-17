@@ -17,6 +17,8 @@ export interface PresignedFileUploadProps {
   label: string;
   value?: string;
   onUploaded: (url: string) => void;
+  /** Lets the parent block saving/leaving while a file is still in flight. */
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
 const UPLOAD_FAILED: UploadValidationError = { key: "common.upload.failed" };
@@ -27,6 +29,7 @@ export const PresignedFileUpload = ({
   label,
   value,
   onUploaded,
+  onUploadingChange,
 }: PresignedFileUploadProps) => {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -41,6 +44,7 @@ export const PresignedFileUpload = ({
 
   const startUpload = async (file: File) => {
     setState("uploading");
+    onUploadingChange?.(true);
     setProgress(0);
     setError(null);
     cancelledRef.current = false;
@@ -62,6 +66,8 @@ export const PresignedFileUpload = ({
       reportError(err);
       setState("error");
       setError(UPLOAD_FAILED);
+    } finally {
+      onUploadingChange?.(false);
     }
   };
 

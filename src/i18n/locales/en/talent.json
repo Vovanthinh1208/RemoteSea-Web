@@ -408,7 +408,7 @@
     "help": "Attach your CV and a couple of links. Hiring managers want to read your writing or code.",
     "title": "Links & ",
     "titleEm": "CV.",
-    "cv": "CV / Resume (PDF)",
+    "cv": "CV / Resume (PDF or DOCX)",
     "uploadCv": "Upload CV",
     "github": "GitHub",
     "linkedin": "LinkedIn",
