@@ -23,6 +23,28 @@ const CONTENT_TYPES: Record<UploadType, readonly string[]> = {
   ],
 };
 
+// Browsers take file.type from the OS, so a valid CV can arrive with an empty or
+// generic type (e.g. .docx on Windows without Office). Only then is the
+// extension trusted; a specific but disallowed type is still refused.
+const UNRELIABLE_TYPES: readonly string[] = [
+  "",
+  "application/octet-stream",
+  "application/x-pdf",
+];
+
+const RESUME_TYPE_BY_EXTENSION: Readonly<Record<string, string>> = {
+  pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+};
+
+const resolveContentType = (file: File, type: UploadType): string => {
+  if (type !== "resume" || !UNRELIABLE_TYPES.includes(file.type)) {
+    return file.type;
+  }
+  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+  return RESUME_TYPE_BY_EXTENSION[extension] ?? file.type;
+};
+
 const BYTES_PER_MB = 1024 * 1024;
 
 export const MAX_FILE_SIZE_BYTES: Record<UploadType, number> = {
@@ -42,7 +64,7 @@ export const validateFile = (
   file: File,
   type: UploadType
 ): UploadValidationError | null => {
-  if (!CONTENT_TYPES[type].includes(file.type)) {
+  if (!CONTENT_TYPES[type].includes(resolveContentType(file, type))) {
     return {
       key:
         type === "resume"
@@ -69,6 +91,7 @@ const PERCENT = 100;
 const putViaXhr = (
   uploadUrl: string,
   file: File,
+  contentType: string,
   options: { signal?: AbortSignal; onProgress?: (percent: number) => void }
 ): Promise<void> =>
   new Promise((resolve, reject) => {
@@ -112,7 +135,7 @@ const putViaXhr = (
     };
 
     xhr.open("PUT", uploadUrl);
-    xhr.setRequestHeader("Content-Type", file.type);
+    xhr.setRequestHeader("Content-Type", contentType);
     xhr.send(file);
   });
 
@@ -121,17 +144,18 @@ export const uploadViaPresign = async (
   type: UploadType,
   options?: { signal?: AbortSignal; onProgress?: (percent: number) => void }
 ): Promise<string> => {
+  const contentType = resolveContentType(file, type);
   const { data } = await apiClient.post<PresignResponse>(
     "/uploads/presign",
     {
       type,
       filename: file.name,
-      contentType: file.type,
+      contentType,
       fileSize: file.size,
     },
     { signal: options?.signal }
   );
 
-  await putViaXhr(data.uploadUrl, file, options ?? {});
+  await putViaXhr(data.uploadUrl, file, contentType, options ?? {});
   return data.publicUrl;
 };

@@ -72,7 +72,7 @@ export const LinksSection = ({
               {t("links.cv")}
             </label>
             <FileUpload
-              accept="application/pdf"
+              accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx"
               label={t("links.uploadCv")}
               type="resume"
               value={resumeUrl}
