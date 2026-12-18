@@ -17,7 +17,7 @@ import {
 
 // Shared by both the desktop row and the mobile panel below
 const ACTION_LINK_CLASS =
-  "inline-flex h-9 items-center rounded-8 px-3 text-sm text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:shadow-focus focus-visible:outline-none";
+  "inline-flex h-9 items-center rounded-8 px-3 text-sm text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:shadow-focus focus-visible:outline-none whitespace-nowrap";
 
 const MOBILE_ACTION_LINK_CLASS =
   "rounded-8 px-3 py-2.5 text-[15px] text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:shadow-focus focus-visible:outline-none";
@@ -59,7 +59,7 @@ export const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-neutral-100 bg-neutral-50/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-neutral-100 bg-neutral-50/90 backdrop-blur-md ">
       <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-6 px-6">
         {/* Brand */}
         <Link
@@ -76,7 +76,7 @@ export const Navbar = () => {
             R
           </span>
           <span>RemoteSEA</span>
-          <span className="ml-0.5 hidden border-l border-neutral-200 pl-2.5 text-[11px] font-normal text-neutral-400 sm:inline">
+          <span className="ml-0.5 hidden border-l border-neutral-200 pl-2.5 text-[11px] font-normal text-neutral-400 sm:inline whitespace-nowrap">
             {t("nav.brandTagline")}
           </span>
         </Link>
@@ -86,7 +86,7 @@ export const Navbar = () => {
           {navLinks.map(({ href, label }) => (
             <Link
               className={cn(
-                "rounded-8 px-3 py-1.5 text-sm transition-colors focus-visible:shadow-focus focus-visible:outline-none",
+                "rounded-8 px-3 py-1.5 text-sm transition-colors focus-visible:shadow-focus focus-visible:outline-none whitespace-nowrap",
                 location.pathname.startsWith(href)
                   ? "font-medium text-neutral-900"
                   : "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"

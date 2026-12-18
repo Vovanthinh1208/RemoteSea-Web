@@ -142,7 +142,7 @@ export const LanguageSwitcher = ({
         aria-haspopup="listbox"
         aria-label={t("language.switchPrompt")}
         className={cn(
-          "inline-flex h-9 items-center gap-1.5 rounded-8 px-2.5 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:shadow-focus focus-visible:outline-none",
+          "inline-flex h-9 items-center gap-1.5 rounded-8 px-2.5 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:shadow-focus focus-visible:outline-none whitespace-nowrap",
           isOpen && "bg-neutral-100 text-neutral-900"
         )}
         ref={triggerRef}
